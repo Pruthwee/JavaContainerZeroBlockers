@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: containerwithoutblk
+  namespace: containerwithoutblk
+  labels:
+    app: containerwithoutblk
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: containerwithoutblk
+  template:
+    metadata:
+      labels:
+        app: containerwithoutblk
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+      containers:
+        - name: containerwithoutblk
+          image: "{{IMAGE_URI}}"
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: APP_PORT
+              value: "8080"
+            - name: REDIS_HOST
+              value: "{{REDIS_HOST}}"
+            - name: REDIS_PORT
+              value: "{{REDIS_PORT}}"
+            - name: REDIS_SSL
+              value: "{{REDIS_SSL}}"
+            - name: CACHE_TTL
+              value: "{{CACHE_TTL}}"
+            - name: PAYMENT_API_URL
+              value: "{{PAYMENT_API_URL}}"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: containerwithoutblk-secrets
+                  key: redis-password
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          volumeMounts:
+            - name: reports
+              mountPath: /app/reports
+            - name: backups
+              mountPath: /app/backups
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+      volumes:
+        - name: reports
+          emptyDir: {}
+        - name: backups
+          emptyDir: {}
