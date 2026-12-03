@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  resortslite:
+    image: resortslite:latest
+    container_name: resortslite
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      - APP_PORT=8080
+      - REDIS_HOST=${REDIS_HOST:?set REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?set REDIS_PASSWORD}
+      - REDIS_SSL=${REDIS_SSL:-false}
+      - CACHE_TTL=${CACHE_TTL:-1h}
+      - PAYMENT_API_URL=${PAYMENT_API_URL:?set PAYMENT_API_URL}
+      - REPORT_PATH=/app/reports
+      - BACKUP_PATH=/app/backups
+    volumes:
+      - resortslite-reports:/app/reports
+      - resortslite-backups:/app/backups
+    restart: unless-stopped
+
+volumes:
+  resortslite-reports:
+  resortslite-backups:
