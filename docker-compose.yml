@@ -1,0 +1,27 @@
+services:
+  java-contzeroblockers:
+    image: java-contzeroblockers:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      APP_PORT: "8080"
+      REDIS_HOST: "${REDIS_HOST:-localhost}"
+      REDIS_PORT: "${REDIS_PORT:-6379}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?set REDIS_PASSWORD}"
+      REDIS_SSL: "${REDIS_SSL:-false}"
+      CACHE_TTL: "${CACHE_TTL:-1h}"
+      PAYMENT_API_URL: "${PAYMENT_API_URL:-http://payment-svc.internal:9090/payments/charge}"
+      REPORT_PATH: /app/reports
+      BACKUP_PATH: /app/backups
+      TZ: UTC
+    volumes:
+      - reports:/app/reports
+      - backups:/app/backups
+    restart: unless-stopped
+
+volumes:
+  reports:
+  backups:
