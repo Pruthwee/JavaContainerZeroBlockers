@@ -5,7 +5,6 @@ import org.springframework.cache.CacheManager;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpSession;
-import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -80,12 +79,10 @@ public class BookingController {
 
     @GetMapping("/report/download")
     public Map<String, Object> downloadReport(@RequestParam String month) {
-        // VIOLATION czr-java-001 [Software Portability / Mandatory]: Hardcoded absolute
-        // file path. This path does not exist inside a container image. Container images
-        // have their own isolated file systems — /var/legacy/reports won't be present.
-        String reportPath = new File(
-                System.getenv().getOrDefault("REPORT_PATH", "/app/reports"),
-                month + "_bookings.pdf").getPath(); // czr-java-001
+        // cr-java-0063: local file paths do not exist inside a container image.
+        // The report is an object in the S3 bucket (S3_REPORTS_BUCKET); its key mirrors
+        // the old local layout (<dir>/<file>) so the caller contract stays the same.
+        String reportPath = "reports/" + month + "_bookings.pdf"; // cr-java-0063
 
         Map<String, Object> response = new HashMap<>();
         response.put("reportPath", reportPath);
